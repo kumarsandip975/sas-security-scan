@@ -1,3 +1,15 @@
 {
-  "hasDoxygenHeader": false
+  "hasDoxygenHeader": false,
+  "noXcmd": true,
+  "noEncodedPasswords": true,
+  "noTabs": true,
+  "noTrailingSpaces": true,
+  "maxLineLength": 120,
+  "lowerCaseFileNames": true,
+  "noSpacesInFileNames": true,
+  "hasMacroNameInMend": true,
+  "hasMacroParentheses": true,
+  "noUnusedMacros": true,
+  "noBannedStrings": true,
+  "bannedStrings": ["error ", "warning ", "password="]
 }

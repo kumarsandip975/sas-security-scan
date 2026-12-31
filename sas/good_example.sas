@@ -1,4 +1,6 @@
-/** Good example - no secrets, no commands **/
+/**
+  Good example - no secrets, no commands
+**/
 data work.clean;
   set sashelp.class;
   where age > 12;

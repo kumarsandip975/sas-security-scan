@@ -38,7 +38,7 @@ jobs:
       - name: SASjs lint
         run: |
           npm install -g @sasjs/cli
-          sasjs lint || true
+          sasjs lint
 
       - name: Secrets scan (Gitleaks)
         uses: gitleaks/gitleaks-action@v2

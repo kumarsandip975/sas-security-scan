@@ -34,6 +34,12 @@ jobs:
           fi
           echo "✅ SAS security scan PASSED"
 
+
+      - name: SASjs lint
+        run: |
+          npm install -g @sasjs/cli
+          sasjs lint || true
+
       - name: Secrets scan (Gitleaks)
         uses: gitleaks/gitleaks-action@v2
         env:

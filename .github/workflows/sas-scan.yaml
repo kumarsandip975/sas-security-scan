@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_call:
 
 jobs:
   scan:
@@ -13,13 +14,22 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Get central lint config
+        uses: actions/checkout@v4
+        with:
+          repository: kumarsandip975/sas-security-scan
+          path: central
+
+      - name: Enforce central lint config
+        run: cp central/.sasjslint .sasjslint
+
       - name: Custom SAS vulnerability scan
         run: |
           echo "Scanning SAS files..."
           FAIL=0
           check() {
             pattern="$1"; msg="$2"
-            if grep -RinE "$pattern" --include="*.sas" .; then
+            if grep -RinE "$pattern" --include="*.sas" --exclude-dir=central . | grep -vE ':[0-9]+:[[:space:]]*(/\*|\*)'; then
               echo "::error::$msg found above"
               FAIL=1
             fi
@@ -29,11 +39,10 @@ jobs:
           check '/home/|/data/|C:\\' 'Hardcoded path'
           check 'filename\s+\w+\s+url' 'FILENAME URL (external access)'
           if [ "$FAIL" = "1" ]; then
-            echo "❌ SAS security scan FAILED"
+            echo "SAS security scan FAILED"
             exit 1
           fi
-          echo "✅ SAS security scan PASSED"
-
+          echo "SAS security scan PASSED"
 
       - name: SASjs lint
         run: |

@@ -1,0 +1,40 @@
+name: SAS Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Custom SAS vulnerability scan
+        run: |
+          echo "Scanning SAS files..."
+          FAIL=0
+          check() {
+            pattern="$1"; msg="$2"
+            if grep -RinE "$pattern" --include="*.sas" .; then
+              echo "::error::$msg found above"
+              FAIL=1
+            fi
+          }
+          check 'password\s*=|pwd\s*=|db_password' 'Hardcoded password'
+          check '^\s*x\s+['\''"]|call\s+system|systask|%sysexec' 'Command execution (X/CALL SYSTEM/SYSTASK)'
+          check '/home/|/data/|C:\\' 'Hardcoded path'
+          check 'filename\s+\w+\s+url' 'FILENAME URL (external access)'
+          if [ "$FAIL" = "1" ]; then
+            echo "❌ SAS security scan FAILED"
+            exit 1
+          fi
+          echo "✅ SAS security scan PASSED"
+
+      - name: Secrets scan (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

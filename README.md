@@ -71,4 +71,4 @@ Fixed code that passes:
 - [ ] SARIF report for GitHub Security tab
 
 ## Author
-Sandip Kumar - SAS Platform Administrator & DevOps Engineer, Leuven, Belgium.
+Sandip Kumar - SAS Platform Administrator & DevOps Engineer.
